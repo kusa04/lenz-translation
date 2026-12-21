@@ -1,0 +1,4 @@
+# ツールのバージョン。手元と CI(.github/workflows/ci.yml)の両方がここに従う。
+[tools]
+node = "26.3.0"
+pnpm = "11.5.2"
