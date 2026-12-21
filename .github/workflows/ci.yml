@@ -1,0 +1,42 @@
+# 手元の `make check` と同じ内容を回す。
+# ジョブ名(check)は、手元の create-pr skill がマージの判断に使う。変えたら
+# 手元の .claude/skills/create-pr/SKILL.md も直す(.claude/ はリポジトリに入れていない)。
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      # ツールのバージョンは mise.toml に従う
+      - uses: jdx/mise-action@v5
+
+      - name: 依存の取得
+        run: make install
+      # 前のステップが落ちても回す(何が駄目かを 1 回の実行で全部知りたい)
+      - name: 型
+        if: ${{ !cancelled() }}
+        run: make typecheck
+      - name: 整形と lint
+        if: ${{ !cancelled() }}
+        run: make lint
+      - name: テスト
+        if: ${{ !cancelled() }}
+        run: make test
+      - name: ビルド
+        if: ${{ !cancelled() }}
+        run: make build

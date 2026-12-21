@@ -1,0 +1,9 @@
+{
+  "files": {
+    "includes": ["**", "!dist", "!.claude"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 100
+  }
+}
