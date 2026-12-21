@@ -14,8 +14,20 @@ import {
 } from "./lens/geometry";
 import { splitSentences } from "./lens/sentences";
 
-/** 翻訳の対象にしない要素。入力欄、コード、ページが翻訳を断っている場所。 */
+/**
+ * 翻訳の対象にしない要素。入力欄、コード、画像などの置換要素、ページが翻訳を断っている場所。
+ * 文の途中にあれば、そこで文を切る(前後をつなげると、訳文の板がこの要素ごと覆ってしまう)。
+ */
 const SKIP = [
+  "input",
+  "img",
+  "picture",
+  "video",
+  "audio",
+  "canvas",
+  "iframe",
+  "object",
+  "embed",
   "script",
   "style",
   "noscript",
@@ -52,6 +64,8 @@ export interface Segment {
 interface Group {
   block: Element;
   nodes: Text[];
+  /** 対象外の要素で途中から切られたか。切られたなら、後ろにその要素が続いている */
+  cut: boolean;
 }
 
 interface BlockInfo extends BlockBox {
@@ -136,14 +150,23 @@ export class SegmentIndex {
       (node) => {
         if (!(node instanceof Element)) return NodeFilter.FILTER_ACCEPT;
         if (node.localName === "br") return NodeFilter.FILTER_ACCEPT;
-        return node.matches(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+        if (!node.matches(SKIP)) return NodeFilter.FILTER_SKIP;
+        skipped = true;
+        return NodeFilter.FILTER_REJECT;
       },
     );
     let current = null as Group | null;
+    // 直前の nextNode() が、対象外の要素を飛ばしたか
+    let skipped = false;
     let visited = 0;
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       visited += 1;
       if (visited % 64 === 0) yield;
+      if (skipped) {
+        skipped = false;
+        if (current) current.cut = true;
+        current = null;
+      }
       if (!(node instanceof Text)) {
         // <br> は文の切れ目として扱う
         current = null;
@@ -159,7 +182,7 @@ export class SegmentIndex {
       }
       if (this.#styleOf(parent).hidden) continue;
       if (current?.block !== block) {
-        current = { block, nodes: [] };
+        current = { block, nodes: [], cut: false };
         groups.push(current);
       }
       current.nodes.push(node);
@@ -232,7 +255,8 @@ export class SegmentIndex {
       };
       this.#add(last);
     }
-    if (last) last.tail = true;
+    // 後ろに対象外の要素が続くなら、最終行を右端まで使うとその要素に重なる
+    if (last && !group.cut) last.tail = true;
   }
 
   #add(segment: Segment): void {

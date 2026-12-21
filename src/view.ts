@@ -106,7 +106,8 @@ export class Lens {
   }
 
   enable(): void {
-    if (this.enabled) return;
+    // <body> の無い文書(SVG や XML をそのまま開いたタブ)には、読む文が無い
+    if (this.enabled || !document.body) return;
     this.enabled = true;
     this.#abort = new AbortController();
     const { signal } = this.#abort;
