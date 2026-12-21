@@ -2,13 +2,21 @@
   "manifest_version": 3,
   "name": "lenz-translation",
   "description": "Web ページの上で動かせる、円形の翻訳レンズ",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "minimum_chrome_version": "138",
   "permissions": ["activeTab", "scripting"],
   "action": {
-    "default_title": "翻訳レンズを出す"
+    "default_title": "翻訳レンズを出す / しまう (Alt+L)"
   },
   "background": {
     "service_worker": "background.js"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+L"
+      },
+      "description": "翻訳レンズを出す / しまう"
+    }
   }
 }

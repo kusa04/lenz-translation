@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>lenz-translation demo</title>
+    <style>
+      body {
+        margin: 0;
+        font: 17px/1.7 Georgia, "Times New Roman", serif;
+        color: #1d1f23;
+        background: #faf8f4;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 48px 24px 160px;
+      }
+      h1 {
+        font: 700 34px/1.25 system-ui, sans-serif;
+        text-align: center;
+      }
+      h2 {
+        font: 600 22px/1.3 system-ui, sans-serif;
+        margin-top: 40px;
+      }
+      a {
+        color: #2456c9;
+      }
+      .lede {
+        font-size: 20px;
+        color: #50545c;
+      }
+      .card {
+        background: #1d2433;
+        color: #e8ecf4;
+        padding: 20px 24px;
+        border-radius: 12px;
+        font: 15px/1.6 system-ui, sans-serif;
+      }
+      .scroller {
+        height: 120px;
+        overflow: auto;
+        border: 1px solid #d8d3c8;
+        padding: 12px 16px;
+        background: #fff;
+      }
+      blockquote {
+        text-align: center;
+        font-style: italic;
+        color: #50545c;
+      }
+      pre {
+        background: #efece5;
+        padding: 12px 16px;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        font-size: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>A lens that reads the page for you</h1>
+      <p class="lede">
+        Move the pointer anywhere on this page. The circle translates only what it touches, and
+        everything outside stays exactly as it was written.
+      </p>
+
+      <h2>See-through tools</h2>
+      <p>
+        The idea goes back to <a href="#toolglass">Toolglass and Magic Lenses</a>, a paper from
+        1993. A magic lens is a movable region of the screen that changes how the objects beneath
+        it are shown. Some lenses magnify. Others reveal hidden structure, such as the wireframe
+        under a shaded model. <em>This one translates</em>, which means the region and the operation
+        travel together as a single tool.
+      </p>
+      <p>
+        Because the lens is small, you never lose the original. You can compare a sentence with
+        its translation by nudging the pointer a few pixels. Short sentences fit. Longer ones have
+        to wrap inside the space the original text occupied, and when a translation grows by a
+        third the lens quietly shrinks the type instead of covering the next line.
+      </p>
+
+      <h2>How the pieces fit</h2>
+      <ul>
+        <li>Selection decides where the lens applies, using the rectangles of each sentence.</li>
+        <li>The lens function translates each touched sentence once and remembers the result.</li>
+        <li>The join draws the translation over the original and clips it to the circle.</li>
+      </ul>
+
+      <div class="card">
+        Dark surfaces work as well. The lens reads the colour behind each sentence before it hides
+        the original, so a translation on this card keeps the same background and the same light
+        text.
+      </div>
+
+      <blockquote>Centered text is laid out again across the full width of its block.</blockquote>
+
+      <h2>Things the lens leaves alone</h2>
+      <p>Code samples are skipped, and so are form fields:</p>
+      <pre><code>const lens = { x: 320, y: 240, radius: 140 };</code></pre>
+      <p>
+        <input type="text" value="Typed text is never read" size="28" />
+        <span translate="no">This span opts out with translate="no".</span>
+      </p>
+
+      <div class="cols">
+        <p>
+          Narrow columns leave little room. A sentence that wraps over several short lines gives
+          the translation the same ragged shape to fill.
+        </p>
+        <p>
+          The second column sits beside the first. Each column is measured on its own, so the
+          lens can straddle the gap between them.
+        </p>
+      </div>
+
+      <h2>A region that scrolls on its own</h2>
+      <div class="scroller">
+        <p>
+          This box scrolls independently of the page. When it moves, the sentences inside move
+          with it, and the rectangles the lens measured earlier are no longer right.
+        </p>
+        <p>
+          The lens notices the scroll and measures the page again. Until that finishes, it keeps
+          using the old measurements rather than showing nothing.
+        </p>
+        <p>The last paragraph in the box is here to give you something to scroll to.</p>
+      </div>
+
+      <h2>日本語の段落</h2>
+      <p lang="ja">
+        この段落は日本語で書かれています。ページ全体は英語として扱われるので、擬似訳では印が付くだけです。本物の
+        Translator API では、言語の組が合わない文として扱われます。
+      </p>
+
+      <h2 id="toolglass">Further down the page</h2>
+      <p>
+        Scroll and the lens stays under the pointer while the text moves beneath it. Sentences you
+        have already visited come back instantly, because their translations are kept in the
+        translation memory. Hold Alt and turn the wheel to change the radius, or use the bracket
+        keys. Press Escape to put the lens away.
+      </p>
+      <p>
+        Nothing on this page leaves your computer. Translation runs inside the browser, and when
+        the built-in translator is unavailable the lens falls back to a pseudo-translation so the
+        layout can still be exercised.
+      </p>
+    </main>
+    <!-- 拡張機能と同じ content script をそのまま読む。先に make build が要る -->
+    <script src="../dist/content.js"></script>
+  </body>
+</html>

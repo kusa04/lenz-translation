@@ -1,3 +1,7 @@
-// ページに入る側(isolated world)。レンズの UI と翻訳はここから組み立てる。
-// いまは土台だけで、まだ何も描かない。
-console.debug("[lenz-translation] content script loaded");
+// ページに入る側(isolated world)。ツールバーのボタンを押すたびに background から
+// このファイルが入れ直されるので、2 回目以降は最初に作ったレンズを出し入れするだけにする。
+import { Lens } from "./view";
+
+const scope = globalThis as typeof globalThis & { __lenzTranslation?: Lens };
+if (!scope.__lenzTranslation) scope.__lenzTranslation = new Lens();
+scope.__lenzTranslation.toggle();
